@@ -1,0 +1,7 @@
+{
+  "name": "rustlab-learning",
+  "version": "2.1.0",
+  "private": true,
+  "scripts": { "test": "node tests/ui-test.js" },
+  "devDependencies": { "playwright": "^1.51.1" }
+}

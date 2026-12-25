@@ -1,0 +1,50 @@
+// 完整、可在标准 Rust 主机编译器运行的基础实验。
+// 高级Embassy示例是板相关片段，不将模拟当作真实编译。
+const HOST_EXAMPLES={
+l1:'fn main() {\n    let adc: u16 = 720;\n    let mut threshold: u16 = 650;\n    println!("ADC={adc}, threshold={threshold}");\n    threshold = 700;\n    println!("new threshold={threshold}");\n}',
+l2:'fn main() {\n    for adc in [649u16, 650, 651] {\n        let led = if adc > 650 { true } else { false };\n        println!("{adc}: LED={led}");\n    }\n}',
+l3:'fn main() {\n    let raw: u16 = 1023;\n    let millivolt: u32 = u32::from(raw) * 3300 / 1023;\n    println!("{millivolt} mV");\n}',
+l4:'fn main() {\n    let data = [2u16, 4, 6, 8];\n    let mut sum = 0u32;\n    for v in data { sum += u32::from(v); }\n    println!("sum = {sum}");\n}',
+l5:'fn over(adc: u16, threshold: u16) -> bool {\n    adc >= threshold\n}\nfn main() {\n    println!("{}", over(650, 650));\n}',
+l6:'fn main() {\n    let samples: [u16; 4] = [11, 20, 35, 9];\n    println!("first {:?}, out of range {:?}", samples.get(0), samples.get(4));\n}',
+l7:'fn peak(data: &[u16]) -> Option<u16> {\n    data.iter().copied().max()\n}\nfn main() {\n    let samples = [11u16, 20, 35, 9];\n    println!("{:?}", peak(&samples[..2]));\n}',
+l8:'fn main() {\n    let data = [10u8, 20];\n    let first = data.get(5);\n    let value = first.copied().unwrap_or(0);\n    println!("{first:?} → {value}");\n}',
+l9:'fn parse(len: usize) -> Result<(), &\'static str> {\n    if len == 4 { Ok(()) } else { Err("bad length") }\n}\nfn main() {\n    println!("{:?}", parse(2));\n    println!("{:?}", parse(4));\n}',
+l10:'struct Sample { code: u16, channel: u8 }\nimpl Sample {\n    fn over(&self) -> bool { self.code >= 650 }\n}\nfn main() {\n    let s = Sample { code: 720, channel: 1 };\n    println!("ch{}: {}", s.channel, s.over());\n}',
+l11:'enum Link { Online, Offline, Connecting }\nfn ready(link: Link) -> bool {\n    match link { Link::Online => true, _ => false }\n}\nfn main() {\n    println!("{}", ready(Link::Connecting));\n    println!("{}", ready(Link::Online));\n}',
+l12:'fn main() {\n    let code = u16::from_le_bytes([0x34, 0x12]);\n    let enabled = (0b1010u8 & 0b0010) != 0;\n    println!("0x{code:04X}, bit1={enabled}");\n}',
+l13:'struct Buffer([u16; 4]);\nfn main() {\n    let a = Buffer([0; 4]);\n    let b = a;\n    // 取消下一行注释，观察 move 编译错误。\n    // println!("{:?}", a.0);\n    println!("{:?}", b.0);\n}',
+l14:'fn main() {\n    let a = 5u16;\n    let b = a;\n    println!("a={a}, b={b}");\n    let x = String::from("ADC");\n    let y = x.clone();\n    println!("x={x}, y={y}");\n}',
+l15:'fn mean(data: &[u16]) -> u32 {\n    let sum: u32 = data.iter().map(|&v| u32::from(v)).sum();\n    if data.is_empty() { 0 } else { sum / data.len() as u32 }\n}\nfn main() {\n    let samples = [10u16, 20, 30];\n    println!("{}", mean(&samples));\n}',
+l16:'fn clear(buf: &mut [u16]) {\n    for v in buf { *v = 0; }\n}\nfn main() {\n    let mut samples = [1u16, 2, 3];\n    clear(&mut samples);\n    println!("{samples:?}");\n}',
+l17:'fn first<\'a>(buf: &\'a [u16]) -> Option<&\'a u16> {\n    buf.first()\n}\nfn main() {\n    let samples = [4u16, 5];\n    println!("{:?}", first(&samples));\n}',
+l18:'fn main() {\n    let mut buf = [1u16, 2];\n    let r = &buf;\n    // buf[0] = 9; // 取消注释以观察借用错误\n    let old = r[0];\n    buf[0] = 9;\n    println!("old={old}, new={}", buf[0]);\n}',
+l19:'mod adc {\n    pub fn convert(raw: u16) -> u32 {\n        u32::from(raw) * 3300 / 1023\n    }\n}\nfn main() {\n    println!("{}", adc::convert(100));\n}',
+l20:'trait Adc { fn read(&mut self) -> u16; }\nstruct MockAdc { sample: u16 }\nimpl Adc for MockAdc {\n    fn read(&mut self) -> u16 { self.sample }\n}\nfn measure<A: Adc>(adc: &mut A) -> u16 { adc.read() }\nfn main() {\n    let mut adc = MockAdc { sample: 720 };\n    println!("{}", measure(&mut adc));\n}',
+l21:'struct Buffer<const N: usize> { data: [u16; N] }\nfn main() {\n    let a = Buffer::<200> { data: [0; 200] };\n    println!("{}", a.data.len());\n}',
+l22:'fn over(v:u16)->bool { v >= 650 }\nfn main() {\n    assert!(!over(649));\n    assert!(over(650));\n    println!("boundary tests passed");\n}',
+l24:'static VERSION: u32 = 1;\nfn main() {\n    println!("firmware version = {VERSION}");\n}'
+};
+// Optional longer examples after a learner has completed the related four small steps.
+const MICRO_EXAMPLES={
+ "第一次认识编译错误":"fn main() {\n    println!(\"Hello\");\n}",
+ "u8 和 u16 的范围":HOST_EXAMPLES.l1,
+ "小于和小于等于":"fn main() {\n    let x = 650u16;\n    println!(\"{}\", x <= 650);\n}",
+ "小项目：LED报警判断":HOST_EXAMPLES.l2,
+ "手动追踪循环":HOST_EXAMPLES.l4,
+ "输入、处理、输出":HOST_EXAMPLES.l5,
+ "计算最大值":HOST_EXAMPLES.l7,
+ "两个字节的端序":HOST_EXAMPLES.l12,
+ "impl 与方法":HOST_EXAMPLES.l10,
+ "match：按状态选择":HOST_EXAMPLES.l11,
+ "unwrap_or：明确默认值":HOST_EXAMPLES.l8,
+ "输入长度校验":HOST_EXAMPLES.l9,
+ "Copy：数值复制":HOST_EXAMPLES.l14,
+ "Move：转移所有权":HOST_EXAMPLES.l13,
+ "剪短借用范围":HOST_EXAMPLES.l18,
+ "切片是借用的区间":HOST_EXAMPLES.l15,
+ "生命周期描述有效范围":HOST_EXAMPLES.l17,
+ "pub：公开模块能力":HOST_EXAMPLES.l19,
+ "trait：想要什么能力":HOST_EXAMPLES.l20,
+ "泛型和单元测试":HOST_EXAMPLES.l22
+};

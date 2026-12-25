@@ -1,0 +1,15 @@
+/toolchain/
+/build/
+/dist/
+/.signing/
+/node_modules/
+/test-results/
+/playwright-report/
+*.apk
+*.apk.idsig
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
